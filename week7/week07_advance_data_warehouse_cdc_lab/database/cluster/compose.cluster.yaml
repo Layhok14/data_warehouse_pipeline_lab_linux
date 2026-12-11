@@ -1,0 +1,70 @@
+# One primary and two standbys for the shared PostgreSQL server.
+# Loaded after compose.yaml and compose.policy.yaml by the COMPOSE_FILE line in
+# the .env file beside compose.yaml. Managed by cluster.ps1: do not edit the
+# volume names in that .env by hand.
+#
+# The primary is always the container dlp-postgres-primary (network names postgres
+# and postgres-lab) on port 5432, so no
+# application changes after a failover: only the volume behind it does.
+# Volumes are external, so a wrong name is an error and never an empty server.
+
+x-standby: &standby
+  extends:
+    file: ${POLICY_FILE:?Set by cluster.ps1}
+    service: postgres
+  restart: unless-stopped
+  pull_policy: never
+  stop_grace_period: 60s
+  scale: ${STANDBY_COUNT:-0}
+  # Standbys are read only and reachable on the database network only.
+  networks: [database]
+  # Refuses to start on anything but a standby copy, so there is never a second primary.
+  entrypoint:
+    - /bin/sh
+    - -c
+    - >-
+      if [ ! -f "$$PGDATA/standby.signal" ]; then
+      echo "Not a standby copy. Run: cluster.ps1 -Action rebuild"; sleep 30; exit 1; fi;
+      exec docker-entrypoint.sh "$$@"
+    - --
+
+services:
+  postgres:
+    pull_policy: never
+    stop_grace_period: 60s
+    # Refuses to create an empty server or to start on a standby copy.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        if [ ! -f "$$PGDATA/PG_VERSION" ] || [ -f "$$PGDATA/standby.signal" ]; then
+        echo "The volume holds no primary data. Check PRIMARY_VOLUME in .env."; sleep 30; exit 1; fi;
+        exec docker-entrypoint.sh "$$@"
+      - --
+
+  standby1:
+    <<: *standby
+    container_name: ${STANDBY1_NAME:-dlp-postgres-standby1}
+    ports:
+      - "127.0.0.1:${STANDBY1_PORT:-5433}:5432"
+    volumes:
+      - standby1_data:/var/lib/postgresql/data
+
+  standby2:
+    <<: *standby
+    container_name: ${STANDBY2_NAME:-dlp-postgres-standby2}
+    ports:
+      - "127.0.0.1:${STANDBY2_PORT:-5434}:5432"
+    volumes:
+      - standby2_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+    external: true
+    name: ${PRIMARY_VOLUME:?Set by cluster.ps1}
+  standby1_data:
+    external: true
+    name: ${STANDBY1_VOLUME:?Set by cluster.ps1}
+  standby2_data:
+    external: true
+    name: ${STANDBY2_VOLUME:?Set by cluster.ps1}

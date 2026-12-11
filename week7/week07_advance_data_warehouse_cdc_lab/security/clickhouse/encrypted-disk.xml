@@ -1,0 +1,33 @@
+<!-- Warehouse data on ClickHouse's AES-256 encrypted disk. The key comes from
+     CLICKHOUSE_DISK_KEY in .env; without it the data cannot be read. Tables use
+     the "encrypted" policy by default; the second volume only holds parts written
+     before encryption until security/clickhouse.ps1 moves them. -->
+<clickhouse>
+    <storage_configuration>
+        <disks>
+            <!-- Holds only encrypted files: everything here is written through encrypted_disk. -->
+            <encrypted_store>
+                <type>local</type>
+                <path>/var/lib/clickhouse/disks/encrypted_store/</path>
+            </encrypted_store>
+            <encrypted_disk>
+                <type>encrypted</type>
+                <disk>encrypted_store</disk>
+                <path>data/</path>
+                <algorithm>AES_256_CTR</algorithm>
+                <key_hex from_env="CLICKHOUSE_DISK_KEY"/>
+            </encrypted_disk>
+        </disks>
+        <policies>
+            <encrypted>
+                <volumes>
+                    <main><disk>encrypted_disk</disk></main>
+                    <unencrypted><disk>default</disk><prefer_not_to_merge>true</prefer_not_to_merge></unencrypted>
+                </volumes>
+            </encrypted>
+        </policies>
+    </storage_configuration>
+    <merge_tree>
+        <storage_policy>encrypted</storage_policy>
+    </merge_tree>
+</clickhouse>

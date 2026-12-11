@@ -1,0 +1,19 @@
+# Web API
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+
+# Database access
+SQLAlchemy==2.0.40
+psycopg[binary]==3.2.9
+
+# Request validation
+pydantic==2.11.4
+
+# ClickHouse connectivity
+clickhouse-connect==0.8.17
+
+# Authentication
+python-jose[cryptography]==3.4.0
+
+# CDC monitoring
+confluent-kafka==2.8.2

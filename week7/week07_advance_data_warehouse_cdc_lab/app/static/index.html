@@ -1,0 +1,551 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a33">
+    <meta name="description" content="Digital Loan Portal — lending operations and portfolio intelligence.">
+    <title>Digital Loan Portal | Lending Operations</title>
+
+    <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/static/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
+    <link href="/static/vendor/fonts/fonts.css" rel="stylesheet">
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%233156d4'/%3E%3Cpath d='M8 3 3 6v1h10V6zM4 8h1.5v3H4zm3.25 0h1.5v3h-1.5zM10.5 8H12v3h-1.5zM3 12h10v1H3z' fill='%23fff'/%3E%3C/svg%3E">
+    <link href="/static/css/base.css" rel="stylesheet">
+    <link href="/static/css/ui.css" rel="stylesheet">
+</head>
+
+<body class="auth-pending">
+    <div id="appLoading" role="status" aria-live="polite">
+        <i class="bi bi-arrow-clockwise app-loading-icon" aria-hidden="true"></i>
+        <div class="app-loading-title">Refreshing application</div>
+        <div class="app-loading-subtitle">Restoring your session...</div>
+    </div>
+    <div class="app-shell">
+        <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-mark"><i class="bi bi-bank2"></i></div>
+                <div>
+                    <div class="brand-name">Digital Loan Portal</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="nav-caption">Workspace</div>
+                <nav class="side-nav nav nav-pills flex-column" role="tablist">
+                    <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#apply" type="button">
+                        <i class="bi bi-file-earmark-plus"></i> New Application
+                    </button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#manage" type="button" onclick="loadLoans()">
+                        <i class="bi bi-clipboard2-check"></i> Manage Loans
+                    </button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#analytics" type="button" onclick="loadAnalytics()">
+                        <i class="bi bi-pie-chart"></i> Portfolio Analytics
+                    </button>
+                    <button class="nav-link" id="cdcNav" data-bs-toggle="pill" data-bs-target="#cdc" type="button" onclick="loadCdc()" style="display:none">
+                        <i class="bi bi-activity"></i> CDC Control Room
+                    </button>
+                    <button class="nav-link" id="adminNav" data-bs-toggle="pill" data-bs-target="#admin" type="button"
+                        onclick="loadAdminConsole()" style="display:none">
+                        <i class="bi bi-shield-check"></i> Administration
+                    </button>
+                </nav>
+                <div class="sidebar-tools" aria-label="Portal preferences">
+                    <div class="nav-caption">Preferences</div>
+                    <button type="button" class="sidebar-tool-button" id="sidebarSettingsBtn"
+                        onclick="openPortalSettings()" aria-label="Open settings">
+                        <i class="bi bi-gear"></i>
+                        <span class="sidebar-tool-label">Settings</span>
+                    </button>
+                </div>
+            </div>
+
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <div class="portal-holiday-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="topbar-left">
+                    <button class="desktop-sidebar-toggle" id="desktopSidebarToggle"
+                        type="button" onclick="toggleSidebar()"
+                        aria-label="Collapse sidebar" title="Collapse sidebar">
+                        <i class="bi bi-layout-sidebar-inset"></i>
+                    </button>
+                    <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div>
+                        <div class="mobile-brand">Digital Loan Portal</div>
+                        <div class="crumb">Banking Operations <i class="bi bi-chevron-right mx-1"></i> <span id="workspaceCrumb">New Application</span></div>
+                    </div>
+                </div>
+
+                <!-- Header actions: notifications and user profile. Appearance is managed in sidebar Settings. -->
+                <div class="topbar-right">
+                    <button type="button" class="header-notification-button" id="headerNotificationsBtn"
+                        onclick="openNotifications()" aria-label="Open notifications" title="Notifications">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        <span class="header-notification-count" id="notificationCount" aria-label="No unread notifications">0</span>
+                    </button>
+
+                    <div class="header-user">
+                        <button type="button"
+                            class="profile-trigger"
+                            id="profileTrigger"
+                            aria-label="Open user profile"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            aria-controls="profileCard"
+                            onclick="toggleProfileCard()">
+                            <span id="profileInitials">U</span>
+                        </button>
+
+                        <div class="profile-card" id="profileCard" hidden>
+                            <div class="profile-card-head">
+                                <div class="profile-card-avatar" id="profileCardInitials">U</div>
+                                <div class="profile-card-identity">
+                                    <strong id="profileCardUsername">—</strong>
+                                    <span id="profileCardRole">—</span>
+                                </div>
+                            </div>
+                            <div class="profile-card-divider"></div>
+                            <div class="profile-card-row">
+                                <span>Username</span>
+                                <strong id="profileCardUsernameDetail">—</strong>
+                            </div>
+                            <div class="profile-card-row">
+                                <span>Session</span>
+                                <strong class="profile-session-status">Active</strong>
+                            </div>
+                            <button class="profile-signout" type="button" onclick="signOut()">
+                                <i class="bi bi-box-arrow-right"></i>
+                                Sign out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content">
+                <div class="page-heading">
+                    <div>
+                        <div class="eyebrow" id="workspaceEyebrow">Loan operations</div>
+                        <h1 id="workspaceTitle">New Loan Application</h1>
+                        <p id="workspaceDescription">Create and submit a new customer loan application.</p>
+                    </div>
+                </div>
+
+                <div class="tab-content">
+                    <!-- NEW LOAN APPLICATION -->
+                    <section class="tab-pane fade show active" id="apply">
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <div class="card info-card">
+                                    <div class="panel-head">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="panel-icon"><i class="bi bi-file-earmark-plus"></i></div>
+                                            <div>
+                                                <h2 class="section-title">Create a loan application</h2>
+                                                <div class="section-subtitle">All fields are required. A credit manager reviews every application.</div>
+                                            </div>
+                                        </div>
+                                        <span class="status-badge status-pending">NEW · PENDING</span>
+                                    </div>
+
+                                    <form id="loanForm" novalidate>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="apply_customer_name">Customer name <span class="text-danger">*</span></label>
+                                                <input class="form-control" id="apply_customer_name" data-label="the customer's name" name="customer_name" placeholder="e.g. Sokha Chan" required minlength="2" maxlength="150">
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="apply_phone">Phone number <span class="text-danger">*</span></label>
+                                                <input class="form-control" id="apply_phone" data-label="a phone number" name="phone" placeholder="Enter phone number" required minlength="6" maxlength="30">
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="apply_city">City <span class="text-danger">*</span></label>
+                                                <select class="form-select" id="apply_city" data-label="a city" name="city" required>
+                                                    <option>Phnom Penh</option>
+                                                    <option>Siem Reap</option>
+                                                    <option>Battambang</option>
+                                                    <option>Kampong Cham</option>
+                                                    <option>Sihanoukville</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="product">Loan product <span class="text-danger">*</span></label>
+                                                <select class="form-select" name="product_code" id="product" data-label="a loan product" required>
+                                                    <option value="">Loading products...</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="apply_loan_amount">Loan amount (USD) <span class="text-danger">*</span></label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text">$</span>
+                                                    <input class="form-control" id="apply_loan_amount" data-label="the loan amount" name="loan_amount" type="number" min="1" max="10000000" step=".01" placeholder="0.00" required>
+                                                </div>
+                                                <div class="form-note">Enter the requested principal amount.</div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="apply_tenor_months">Tenor (months) <span class="text-danger">*</span></label>
+                                                <select class="form-select" id="apply_tenor_months" data-label="the tenor" name="tenor_months" required>
+                                                    <option>6</option>
+                                                    <option selected>12</option>
+                                                    <option>18</option>
+                                                    <option>24</option>
+                                                    <option>36</option>
+                                                    <option>48</option>
+                                                    <option>60</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-12">
+                                                <label class="form-label" for="apply_loan_purpose">Loan purpose <span class="text-danger">*</span></label>
+                                                <textarea class="form-control" id="apply_loan_purpose" data-label="the purpose of the loan" name="loan_purpose" rows="3" minlength="3" maxlength="1000" placeholder="Briefly describe the purpose of this loan..." required></textarea>
+                                            </div>
+
+                                            <div class="col-12 d-flex align-items-center flex-wrap gap-3 pt-2">
+                                                <button class="btn btn-primary px-4" type="submit" id="submitBtn">
+                                                    <i class="bi bi-send me-2"></i>Submit application
+                                                </button>
+                                                <span class="form-note">
+                                                    <i class="bi bi-shield-check me-1"></i>
+                                                    Demo environment · No real credit decision is issued
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- MANAGE LOANS -->
+                    <section class="tab-pane fade" id="manage">
+                        <div class="card info-card">
+                            <div class="panel-head flex-wrap">
+                                <div>
+                                    <h2 class="section-title">Loan applications</h2>
+                                    <div class="section-subtitle">Open an application to review details, history and available actions.</div>
+                                </div>
+
+                                <div class="ui-toolbar">
+                                    <input class="form-control" type="search" id="loanSearch" placeholder="Search customer or application" aria-label="Search loan applications">
+                                    <select class="form-select" id="statusFilter" onchange="loadLoans()" aria-label="Filter by status">
+                                        <option value="">All statuses</option>
+                                        <option value="PENDING">Pending</option>
+                                        <option value="APPROVED">Approved</option>
+                                        <option value="REJECTED">Rejected</option>
+                                        <option value="DISBURSED">Disbursed</option>
+                                        <option value="CANCELLED">Cancelled</option>
+                                    </select>
+                                    <button class="btn btn-outline-primary" type="button" onclick="loadLoans()">
+                                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Application</th>
+                                            <th>Customer</th>
+                                            <th>Product</th>
+                                            <th class="num">Amount</th>
+                                            <th>Status</th>
+                                            <th>Submitted</th>
+                                            <th class="num">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="loanRows" aria-live="polite">
+                                        <tr>
+                                            <td colspan="7" class="empty-state">
+                                                <i class="bi bi-inbox"></i>
+                                                Select Manage Loans to load records.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="ui-count" id="loanCount" aria-live="polite"></div>
+                        </div>
+                    </section>
+
+                    <!-- OLAP ANALYTICS -->
+                    <section class="tab-pane fade" id="analytics">
+                        <div class="ui-toolbar ana-toolbar">
+                            <select class="form-select" id="anaPeriod" aria-label="Period">
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                                <option value="365">Last 12 months</option>
+                                <option value="0" selected>All time</option>
+                            </select>
+                            <select class="form-select" id="anaProduct" aria-label="Product"><option value="">All products</option></select>
+                            <span class="ui-count" id="anaUpdated" aria-live="polite"></span>
+                            <div class="ana-actions">
+                                <button type="button" class="btn btn-outline-primary" onclick="exportAnalytics()"><i class="bi bi-download me-1"></i>Export</button>
+                                <button type="button" class="btn btn-primary" id="etlBtn" onclick="runEtl()"><i class="bi bi-database-up me-1"></i>Update reporting data</button>
+                            </div>
+                        </div>
+                        <div id="analyticsError" role="alert"></div>
+                        <div id="analyticsBody" hidden>
+                            <div class="ana-kpis" id="analyticsKpis" aria-live="polite"></div>
+                            <div class="ana-grid">
+                                <div class="card insight-card ana-8"><div class="insight-card-head"><div><h4>Applications</h4><p data-trend-unit>Per day</p></div></div>
+                                    <div class="ana-canvas"><canvas id="anaTrend" role="img" aria-label="Applications over time"></canvas></div><div id="anaTrendTable"></div></div>
+                                <div class="card insight-card ana-4"><div class="insight-card-head"><div><h4>Status</h4><p>Where applications stand now</p></div></div>
+                                    <div id="anaStatus"></div></div>
+                                <div class="card insight-card ana-8"><div class="insight-card-head"><div><h4>Requested and approved value</h4><p data-trend-unit>Per day</p></div><div class="ana-legend"><span><i></i>Requested</span><span><i class="is-two"></i>Approved</span></div></div>
+                                    <div class="ana-canvas"><canvas id="anaValue" role="img" aria-label="Requested and approved value over time"></canvas></div><div id="anaValueTable"></div></div>
+                                <div class="card insight-card ana-4"><div class="insight-card-head"><div><h4>Pipeline</h4><p>From submission to disbursement</p></div></div>
+                                    <div id="anaPipeline"></div></div>
+                                <div class="card insight-card ana-6"><div class="insight-card-head"><div><h4>Products</h4><p>By requested value</p></div></div>
+                                    <div id="anaProducts"></div></div>
+                                <div class="card insight-card ana-6"><div class="insight-card-head"><div><h4>Cities</h4><p>By requested value</p></div></div>
+                                    <div id="anaCities"></div></div>
+                                <div class="card insight-card ana-4"><div class="insight-card-head"><div><h4>Loan size</h4><p>Applications by amount (USD); two approvers above 50K</p></div></div>
+                                    <div class="ana-canvas"><canvas id="anaSizes" role="img" aria-label="Applications by loan size"></canvas></div><div class="ana-empty" id="anaSizesEmpty" hidden>No applications in this period.</div><div id="anaSizesTable"></div></div>
+                                <div class="card insight-card ana-4"><div class="insight-card-head"><div><h4>Tenor</h4><p>Applications by repayment term</p></div></div>
+                                    <div class="ana-canvas"><canvas id="anaTenors" role="img" aria-label="Applications by tenor"></canvas></div><div class="ana-empty" id="anaTenorsEmpty" hidden>No applications in this period.</div><div id="anaTenorsTable"></div></div>
+                                <div class="card insight-card ana-4"><div class="insight-card-head"><div><h4>Waiting for decision</h4><p>Pending applications by age</p></div></div>
+                                    <div class="ana-canvas"><canvas id="anaAges" role="img" aria-label="Pending applications by age"></canvas></div><div class="ana-empty" id="anaAgesEmpty" hidden>Nothing is waiting for a decision.</div><div id="anaAgesTable"></div></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- CDC CONTROL ROOM -->
+                    <section class="tab-pane fade" id="cdc">
+                        <div class="ui-note cdc-banner" id="cdcBanner" role="status"></div>
+                        <ol class="cdc-stages" id="cdcStages" aria-label="Pipeline stages"></ol>
+                        <div class="ui-toolbar cdc-toolbar">
+                            <select class="form-select" id="cdcWindow" aria-label="Period">
+                                <option value="60">Last hour</option>
+                                <option value="1440">Last 24 hours</option>
+                                <option value="10080">Last 7 days</option>
+                            </select>
+                            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" id="cdcLive" checked> Live updates</label>
+                            <span class="ui-count" id="cdcChecked"></span>
+                            <button type="button" class="btn btn-primary ms-auto" id="cdcRestart" hidden><i class="bi bi-arrow-clockwise me-1"></i>Restart connector</button>
+                        </div>
+                        <div class="ana-kpis cdc-kpis" id="cdcKpis"></div>
+                        <ul class="nav nav-tabs admin-tabs mb-4" role="tablist">
+                            <li class="nav-item" role="presentation"><button class="nav-link active" id="cdc-overview-tab" data-bs-toggle="tab" data-bs-target="#cdc-overview-panel" type="button" role="tab" aria-controls="cdc-overview-panel" aria-selected="true">Activity</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="cdc-events-tab" data-bs-toggle="tab" data-bs-target="#cdc-events-panel" type="button" role="tab" aria-controls="cdc-events-panel" aria-selected="false">Events</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="cdc-demo-tab" data-bs-toggle="tab" data-bs-target="#cdc-demo-panel" type="button" role="tab" aria-controls="cdc-demo-panel" aria-selected="false">Live demo</button></li>
+                        </ul>
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="cdc-overview-panel" role="tabpanel" aria-labelledby="cdc-overview-tab" tabindex="0">
+                                <div class="card insight-card mb-3">
+                                    <div class="insight-card-head"><div><h4>Captured changes</h4><p id="cdcTimelineUnit">Per minute</p></div>
+                                        <div class="ana-legend"><span><i></i>Inserts</span><span><i class="is-two"></i>Updates</span><span><i class="is-three"></i>Deletes</span><span><i class="is-four"></i>Snapshot</span></div></div>
+                                    <div class="ana-canvas"><canvas id="cdcTimeline" role="img" aria-label="Captured changes over time"></canvas></div>
+                                    <div class="ana-empty" id="cdcTimelineEmpty" hidden>No changes in this period. The pipeline can still be working.</div>
+                                    <div id="cdcTimelineTable"></div>
+                                </div>
+                                <div class="card insight-card">
+                                    <div class="insight-card-head"><div><h4>Tables</h4><p>Changes in the selected period</p></div></div>
+                                    <div class="table-responsive"><table class="table align-middle adm-table"><thead><tr><th>Table</th><th class="num">Inserts</th><th class="num">Updates</th><th class="num">Deletes</th><th class="num">Snapshot</th><th class="num">Waiting</th><th class="num">Last event</th></tr></thead><tbody id="cdcTables"></tbody></table></div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="cdc-events-panel" role="tabpanel" aria-labelledby="cdc-events-tab" tabindex="0">
+                                <div class="card info-card">
+                                    <div class="ui-toolbar mb-3">
+                                        <input class="form-control" type="search" id="cdcEventSearch" maxlength="100" placeholder="Search record or value" aria-label="Search events">
+                                        <select class="form-select" id="cdcEventTable" aria-label="Table" data-cdc-admin><option value="">All tables</option><option value="customers">Customers</option><option value="loan_products">Loan products</option><option value="loan_applications">Loan applications</option><option value="loan_status_history">Status history</option><option value="cdc_demo_events">Live demo</option></select>
+                                        <select class="form-select" id="cdcEventOperation" aria-label="Change"><option value="">All changes</option><option value="c">Insert</option><option value="u">Update</option><option value="d">Delete</option><option value="r">Snapshot</option><option value="tombstone">Tombstone</option></select>
+                                        <button type="button" class="btn btn-outline-primary" onclick="loadCdcEvents()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+                                    </div>
+                                    <div class="table-responsive"><table class="table align-middle adm-table"><thead><tr><th>Landed</th><th>Change</th><th>Table</th><th>Record</th><th class="num">Delay</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody id="cdcEventRows"></tbody></table></div>
+                                    <div class="adm-more"><button type="button" class="btn btn-sm btn-outline-secondary" id="cdcEventsMore" hidden>Show more</button></div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="cdc-demo-panel" role="tabpanel" aria-labelledby="cdc-demo-tab" tabindex="0">
+                                <div id="cdcTrace" aria-live="polite"></div>
+                                <div class="card info-card">
+                                    <div class="panel-head flex-wrap">
+                                        <div><h2 class="section-title">Live demo</h2><div class="section-subtitle">Change a record and watch it travel to the warehouse. Customer and loan data are not affected.</div></div>
+                                        <button type="button" class="btn btn-primary" onclick="editCdcRow()"><i class="bi bi-plus-lg me-1"></i>Insert record</button>
+                                    </div>
+                                    <div class="table-responsive"><table class="table align-middle adm-table"><thead><tr><th>ID</th><th>Name</th><th>City</th><th>Status</th><th>Updated</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody id="cdcDemoRows"></tbody></table></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ADMIN CONSOLE -->
+                    <section class="tab-pane fade" id="admin">
+                        <div class="ui-note tone-warning adm-notice" id="adminApprovalNotice" hidden><i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                            <div id="adminApprovalNoticeText"></div><button type="button" class="btn btn-sm btn-outline-secondary" id="adminApprovalNoticeBtn">Review</button></div>
+                        <ul class="nav nav-tabs admin-tabs mb-4" id="adminManagementTabs" role="tablist">
+                            <li class="nav-item" role="presentation"><button class="nav-link active" id="admin-users-tab" data-bs-toggle="tab" data-bs-target="#admin-users-panel" type="button" role="tab" aria-controls="admin-users-panel" aria-selected="true">Users</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="admin-approvals-tab" data-bs-toggle="tab" data-bs-target="#admin-approvals-panel" type="button" role="tab" aria-controls="admin-approvals-panel" aria-selected="false">Approvals <span class="badge text-bg-warning" id="privilegedApprovalTabCount" hidden>0</span></button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="admin-roles-tab" data-bs-toggle="tab" data-bs-target="#admin-roles-panel" type="button" role="tab" aria-controls="admin-roles-panel" aria-selected="false">Roles</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="admin-activity-tab" data-bs-toggle="tab" data-bs-target="#admin-activity-panel" type="button" role="tab" aria-controls="admin-activity-panel" aria-selected="false">Activity</button></li>
+                        </ul>
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="admin-users-panel" role="tabpanel" aria-labelledby="admin-users-tab" tabindex="0">
+                                <div class="card info-card">
+                                    <div class="panel-head flex-wrap">
+                                        <div><h2 class="section-title">Users</h2><div class="section-subtitle">People who can sign in to the portal.</div></div>
+                                        <button type="button" class="btn btn-primary" onclick="addUser()"><i class="bi bi-person-plus me-1"></i>Add user</button>
+                                    </div>
+                                    <div class="ui-toolbar mb-3">
+                                        <div class="adm-chips" role="group" aria-label="Filter by status"><button type="button" class="adm-chip" data-user-status="all" aria-pressed="false">All <span>0</span></button><button type="button" class="adm-chip" data-user-status="active" aria-pressed="false">Active <span>0</span></button><button type="button" class="adm-chip" data-user-status="locked" aria-pressed="false">Locked <span>0</span></button><button type="button" class="adm-chip" data-user-status="inactive" aria-pressed="false">Inactive <span>0</span></button></div>
+                                        <input class="form-control" type="search" id="adminUserSearch" placeholder="Search name or email" aria-label="Search users">
+                                        <select class="form-select" id="adminRoleFilter" aria-label="Filter by role"><option value="">All roles</option></select>
+                                    </div>
+                                    <div class="table-responsive"><table class="table align-middle adm-table"><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last sign-in</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody id="adminUsersRows" aria-live="polite"><tr><td colspan="5" class="text-center text-muted py-4">Loading…</td></tr></tbody></table></div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="admin-approvals-panel" role="tabpanel" aria-labelledby="admin-approvals-tab" tabindex="0">
+                                <div class="card info-card">
+                                    <div class="panel-head flex-wrap">
+                                        <div><h2 class="section-title">Approvals</h2><div class="section-subtitle">Changes wait here until a second administrator approves them.</div></div>
+                                        <select class="form-select adm-select" id="privilegedApprovalStatus" aria-label="Filter requests"><option value="PENDING">Waiting</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option><option value="FAILED">Failed</option><option value="ALL">All requests</option></select>
+                                    </div>
+                                    <div id="privilegedApprovalRows" aria-live="polite"></div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="admin-roles-panel" role="tabpanel" aria-labelledby="admin-roles-tab" tabindex="0">
+                                <div class="card info-card">
+                                    <div class="panel-head flex-wrap">
+                                        <div><h2 class="section-title">Roles</h2><div class="section-subtitle">What each role can do. Change a person's role from Users.</div></div>
+                                        <button type="button" class="btn btn-primary" id="addRoleBtn" onclick="addRole()" hidden><i class="bi bi-plus-lg me-1"></i>Add role</button>
+                                    </div>
+                                    <div class="table-responsive"><table class="table align-middle adm-table"><thead><tr><th>Role</th><th>What they can do</th><th class="num">Users</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody id="adminRoleRows" aria-live="polite"></tbody></table></div>
+                                    <div class="ui-note tone-neutral mt-3 mb-0"><i class="bi bi-info-circle" aria-hidden="true"></i><div>Nobody can approve an application they submitted, or disburse one they approved.</div></div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="admin-activity-panel" role="tabpanel" aria-labelledby="admin-activity-tab" tabindex="0">
+                                <div class="card info-card">
+                                    <div class="panel-head flex-wrap">
+                                        <div><h2 class="section-title">Activity</h2><div class="section-subtitle">Who did what, and when.</div></div>
+                                        <button type="button" class="btn btn-outline-primary" onclick="exportAdminLog()"><i class="bi bi-download me-1"></i>Export</button>
+                                    </div>
+                                    <div class="ui-toolbar mb-3">
+                                        <div class="adm-chips" role="group" aria-label="Log type"><button type="button" class="adm-chip" data-log-kind="activity" aria-pressed="false">Actions</button><button type="button" class="adm-chip" data-log-kind="signin" aria-pressed="false">Sign-ins and accounts</button></div>
+                                        <input class="form-control" type="search" id="adminLogSearch" placeholder="Search user or action" aria-label="Search activity">
+                                        <select class="form-select" id="adminLogResult" aria-label="Filter by result"><option value="">All results</option><option value="failed">Failed only</option></select>
+                                        <label class="form-check mb-0" id="adminLogChangesWrap"><input class="form-check-input" type="checkbox" id="adminLogChanges" checked> Hide page views</label>
+                                    </div>
+                                    <div class="table-responsive"><table class="table align-middle adm-table"><thead><tr><th>Time</th><th>User</th><th>What happened</th><th>Result</th><th>Source</th></tr></thead><tbody id="adminLogRows" aria-live="polite"></tbody></table></div>
+                                    <div class="adm-more"><span class="ui-count" id="adminLogCount"></span><button type="button" class="btn btn-sm btn-outline-secondary" id="adminLogMore" hidden>Show more</button></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <footer>Digital Loan Portal · Lending Operations &amp; Portfolio Intelligence</footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- AUTHENTICATION GATE -->
+    <div id="authGate" class="auth-gate">
+        <div class="auth-layout">
+            <section class="auth-visual" aria-label="Digital banking illustration">
+                <div class="auth-visual-grid"></div>
+                <div class="auth-brand">
+                    <span class="auth-brand-icon"><i class="bi bi-bank2"></i></span>
+                    <span>Digital Loan Portal</span>
+                </div>
+
+                <div class="auth-visual-copy">
+                    <div class="auth-kicker"><span></span> BANKING OPERATIONS · PORTFOLIO INTELLIGENCE</div>
+                    <h1>Confident lending.<br><em>Clearer decisions.</em></h1>
+                    <p>A unified workspace for loan origination, portfolio oversight, and informed lending operations.</p>
+                </div>
+
+                <div class="bank-illustration">
+                    <div class="orbit orbit-one"></div>
+                    <div class="orbit orbit-two"></div>
+                    <div class="floating-coin coin-one"><i class="bi bi-currency-dollar"></i></div>
+                    <div class="floating-coin coin-two"><i class="bi bi-cash-stack"></i></div>
+                    <div class="floating-coin coin-three"><i class="bi bi-graph-up-arrow"></i></div>
+                    <div class="bank-building">
+                        <div class="bank-roof"></div>
+                        <div class="bank-columns">
+                            <span></span><span></span><span></span><span></span>
+                        </div>
+                        <div class="bank-steps"></div>
+                    </div>
+                    <div class="growth-line"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    <div class="growth-spark"><i class="bi bi-arrow-up-right"></i></div>
+                    <div class="visual-glow"></div>
+                </div>
+
+                <div class="auth-visual-footer">
+                    <span><i class="bi bi-shield-check"></i> Secure access</span>
+                    <span><i class="bi bi-database-check"></i> Reliable data operations</span>
+                    <span><i class="bi bi-graph-up-arrow"></i> Portfolio intelligence</span>
+                </div>
+            </section>
+
+            <section class="auth-panel">
+                <div class="auth-panel-inner">
+                    <div class="auth-mobile-brand">
+                        <span class="auth-brand-icon"><i class="bi bi-bank2"></i></span>
+                        <strong>Digital Loan Portal</strong>
+                    </div>
+                    <div class="auth-welcome">STAFF SIGN-IN</div>
+                    <h2>Welcome to<br>Digital Loan Portal</h2>
+                    <p class="auth-intro">Sign in with your authorized account to continue to lending operations.</p>
+
+                    <form id="authForm" class="auth-form" novalidate>
+                        <label for="authUsername">Username</label>
+                        <div class="auth-input-wrap">
+                            <i class="bi bi-person"></i>
+                            <input id="authUsername" autocomplete="username" required placeholder="Enter your username" data-label="your username">
+                        </div>
+
+                        <label for="authPassword">Password</label>
+                        <div class="auth-input-wrap">
+                            <i class="bi bi-lock"></i>
+                            <input id="authPassword" type="password" autocomplete="current-password" required placeholder="Enter your password" data-label="your password">
+                        </div>
+
+                        <div class="auth-forgot-row"><a href="#" id="forgotPasswordLink">Forgot password?</a></div>
+                        <div id="authError" role="alert" class="auth-error"></div>
+
+                        <button type="submit" class="auth-submit">
+                            <span>Sign in securely</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <div class="auth-security-note">
+                        <i class="bi bi-shield-lock"></i>
+                        Your session is protected with secure authentication.
+                    </div>
+                    <div class="auth-copyright">DIGITAL LOAN PORTAL <span>·</span> SECURE ACCESS</div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="/static/vendor/sweetalert2/sweetalert2.min.js"></script>
+    <script src="/static/vendor/chartjs/chart.umd.min.js"></script>
+    <script src="/static/js/dialog.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/admin.js"></script>
+    <script src="/static/js/notifications.js"></script>
+    <script src="/static/js/analytics.js"></script>
+    <script src="/static/js/cdc.js"></script>
+    <script src="/static/js/password.js"></script>
+    <script src="/static/js/workflow.js"></script>
+</body>
+
+</html>

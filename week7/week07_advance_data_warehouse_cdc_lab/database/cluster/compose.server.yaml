@@ -1,0 +1,37 @@
+# Digital Loan Portal: PostgreSQL server.
+# Loaded together with the password policy and cluster overlays listed in
+# COMPOSE_FILE in the .env beside this file. Run docker compose in this folder.
+name: dlp-postgres
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: dlp-postgres-primary
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      # Used only when a new, empty server is created.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      database:
+        aliases: [postgres, postgres-lab]
+      legacy:
+        aliases: [postgres, postgres-lab]
+
+volumes:
+  postgres_data:
+    # Holds all databases. The cluster overlay sets the name from PRIMARY_VOLUME.
+    name: ${PRIMARY_VOLUME:-dlp-postgres_postgres_data}
+
+networks:
+  # Digital Loan Portal services reach PostgreSQL here as "postgres".
+  database:
+    name: dlp-database
+  # Airflow and other existing clients use this network and the name postgres-lab.
+  legacy:
+    name: postgres-db_default

@@ -1,0 +1,13 @@
+<!-- clickhouse-client inside the container (health check, first start): secure port, local CA. -->
+<config>
+    <secure>true</secure>
+    <port>9440</port>
+    <host>localhost</host>
+    <openSSL>
+        <client>
+            <caConfig>/etc/clickhouse-server/tls/ca.crt</caConfig>
+            <verificationMode>strict</verificationMode>
+            <disableProtocols>sslv2,sslv3,tlsv1,tlsv1_1</disableProtocols>
+        </client>
+    </openSSL>
+</config>

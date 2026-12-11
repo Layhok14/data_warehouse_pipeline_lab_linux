@@ -1,0 +1,26 @@
+[project]
+name = "digital-loan-portal"
+version = "1.0.0"
+description = "Loan origination portal with a PostgreSQL cluster, ClickHouse warehouse and real-time CDC"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["backups"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import order, bugbear, pyupgrade, simplify
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+ignore = [
+    "B008",   # FastAPI declares dependencies in default arguments
+    "SIM105", # explicit try/except/pass reads clearer here
+    "SIM102", # one if per lending rule keeps each rule readable
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["main", "pii", "loan_policy", "cdc_monitor", "activity_alerts", "portfolio_analytics", "serve"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["app"]

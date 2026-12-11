@@ -1,0 +1,49 @@
+# Overlay for the PostgreSQL server Compose file. Apply it with apply.ps1.
+# Settings are start options, not ALTER SYSTEM, so going back to the original
+# image and Compose file always starts cleanly.
+services:
+  postgres:
+    image: dlp-postgres:17
+    build: !reset null
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - shared_preload_libraries=credcheck,pg_cron
+      # Complexity
+      - -c
+      - credcheck.password_min_length=14
+      - -c
+      - credcheck.password_min_upper=1
+      - -c
+      - credcheck.password_min_lower=1
+      - -c
+      - credcheck.password_min_digit=1
+      - -c
+      - credcheck.password_min_special=1
+      # Expiry is 60 days. credcheck also records rejected attempts, so a 5-entry
+      # history alone could be flushed; the 450-day interval keeps real entries.
+      - -c
+      - credcheck.password_reuse_history=5
+      - -c
+      - credcheck.password_reuse_interval=450
+      - -c
+      - credcheck.password_valid_until=60
+      - -c
+      - credcheck.password_valid_warning=14
+      # Lock after 3 failures. Accounts used by services are never locked: anyone
+      # able to reach the port could otherwise stop the portal, CDC or Airflow.
+      - -c
+      - credcheck.max_auth_failure=3
+      - -c
+      - credcheck.whitelist_auth_failure=postgres,etl_user,debezium_user,loan_demo_app,airflow,pfms_user,replicator
+      - -c
+      - credcheck.auth_delay_ms=500
+      # pg_cron releases locks after 60 minutes
+      - -c
+      - cron.database_name=postgres
+      - -c
+      - cron.use_background_workers=on
+      - -c
+      - credcheck.reset_superuser=on

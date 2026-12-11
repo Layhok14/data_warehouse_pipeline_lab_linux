@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+      - name: Compose file is valid
+        run: |
+          cp .env.example .env
+          sed -i -E 's/^(PII_ENCRYPTION_KEY|PII_HMAC_KEY|CLICKHOUSE_DISK_KEY|KAFKA_SSL_PASSWORD)=$/\1=ci/' .env
+          docker compose config -q
